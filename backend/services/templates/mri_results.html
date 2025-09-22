@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRI Scan Results - KidneyStone.ai</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8fafc;
+        }
+        
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .greeting {
+            font-size: 18px;
+            margin-bottom: 25px;
+            color: #2d3748;
+        }
+        
+        .test-info {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid #4299e1;
+        }
+        
+        .test-info h3 {
+            color: #2b6cb0;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 16px;
+            color: #2d3748;
+            font-weight: 500;
+        }
+        
+        .result-section {
+            background: {% if stones_detected %}linear-gradient(135deg, #fed7d7 0%, #feb2b2 100%){% else %}linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%){% endif %};
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 2px solid {% if stones_detected %}#fc8181{% else %}#68d391{% endif %};
+        }
+        
+        .result-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .result-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: {% if stones_detected %}#c53030{% else %}#2f855a{% endif %};
+        }
+        
+        .result-description {
+            font-size: 16px;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+        
+        .confidence-bar {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            height: 8px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            background: {% if stones_detected %}#e53e3e{% else %}#38a169{% endif %};
+            height: 100%;
+            width: {{ confidence }}%;
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+        
+        .confidence-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .image-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .image-section h3 {
+            color: #2b6cb0;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        
+        .scan-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border: 3px solid #e2e8f0;
+        }
+        
+        .precautions-section {
+            background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid #f56565;
+        }
+        
+        .precautions-section h3 {
+            color: #c53030;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .precautions-section h3::before {
+            content: "⚠️";
+            margin-right: 10px;
+            font-size: 24px;
+        }
+        
+        .precautions-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .precautions-list li {
+            background: white;
+            margin-bottom: 10px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .footer {
+            background: #2d3748;
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .footer h4 {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .footer p {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+        
+        .disclaimer {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.5;
+        }
+        
+        .disclaimer strong {
+            color: #2d3748;
+        }
+        
+        @media (max-width: 600px) {
+            .email-container {
+                margin: 0;
+                box-shadow: none;
+            }
+            
+            .content {
+                padding: 20px 15px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .result-title {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏥 KidneyStone.ai</h1>
+            <p>Advanced AI-Powered Medical Detection</p>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <div class="greeting">
+                Hello {{ user_name }},
+            </div>
+            
+            <p>Your MRI scan analysis has been completed. Please find your detailed results below:</p>
+            
+            <!-- Test Information -->
+            <div class="test-info">
+                <h3>📋 Test Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Test Type</div>
+                        <div class="info-value">{{ test_type }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Test Date</div>
+                        <div class="info-value">{{ test_date }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Results Section -->
+            <div class="result-section">
+                <div class="result-icon">
+                    {% if stones_detected %}⚠️{% else %}✅{% endif %}
+                </div>
+                <div class="result-title">
+                    {% if stones_detected %}Kidney Stones Detected{% else %}No Kidney Stones Detected{% endif %}
+                </div>
+                <div class="result-description">
+                    {{ result }}
+                </div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill"></div>
+                </div>
+                <div class="confidence-text">
+                    Confidence Level: {{ confidence }}%
+                </div>
+            </div>
+            
+            <!-- Image Section -->
+            {% if image_url %}
+            <div class="image-section">
+                <h3>🔬 Your MRI Scan</h3>
+                <img src="{{ image_url }}" alt="MRI Scan Results" class="scan-image">
+                <p style="font-size: 12px; color: #718096; margin-top: 10px;">
+                    * Image has been processed by our AI analysis system
+                </p>
+            </div>
+            {% endif %}
+            
+            <!-- Precautions Section (only if stones detected) -->
+            {% if stones_detected and precautions %}
+            <div class="precautions-section">
+                <h3>Important Precautions & Recommendations</h3>
+                <ul class="precautions-list">
+                    {% for precaution in precautions %}
+                    <li>{{ precaution }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            
+            <!-- Disclaimer -->
+            <div class="disclaimer">
+                <strong>Important Medical Disclaimer:</strong> This AI analysis is for informational purposes only and should not replace professional medical advice. Please consult with your healthcare provider for proper diagnosis and treatment. If you experience severe symptoms, seek immediate medical attention.
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <h4>KidneyStone.ai</h4>
+            <p>Advanced AI-Powered Kidney Stone Detection</p>
+            <p>For support, contact us at support@kidneystone.ai</p>
+            <p style="font-size: 12px; margin-top: 15px;">
+                © 2024 KidneyStone.ai. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
